@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generator Soal Pintar</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/index.umd.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>📝 Generator Soal Pintar</h1>
+      <p>Buat soal pilihan ganda, isian, dan essay + gambar AI, HOTS, dan kunci jawaban.</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Pengaturan Dokumen</h2>
+        <div class="grid two">
+          <label>
+            Judul Paket Soal
+            <input id="docTitle" type="text" placeholder="Contoh: Ujian Tengah Semester" />
+          </label>
+          <label>
+            Mata Pelajaran / Kelas
+            <input id="docMeta" type="text" placeholder="Contoh: IPA Kelas 8" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tambah Soal</h2>
+        <div class="grid two">
+          <label>
+            Tipe Soal
+            <select id="questionType">
+              <option value="pilihan_ganda">Pilihan Ganda</option>
+              <option value="isian">Isian</option>
+              <option value="essay">Essay</option>
+            </select>
+          </label>
+
+          <label class="inline">
+            <input id="hotsToggle" type="checkbox" />
+            Tandai sebagai soal HOTS (opsional)
+          </label>
+        </div>
+
+        <label>
+          Pertanyaan
+          <textarea id="questionText" rows="4" placeholder="Tulis soal di sini..."></textarea>
+        </label>
+
+        <div id="mcOptions" class="mc-options">
+          <label>Opsi A <input data-opt="A" type="text" /></label>
+          <label>Opsi B <input data-opt="B" type="text" /></label>
+          <label>Opsi C <input data-opt="C" type="text" /></label>
+          <label>Opsi D <input data-opt="D" type="text" /></label>
+          <button id="addOptionBtn" type="button" class="ghost">+ Tambah Opsi</button>
+        </div>
+
+        <label class="inline">
+          <input id="answerToggle" type="checkbox" />
+          Tambah kunci jawaban (opsional)
+        </label>
+
+        <label id="answerWrap" class="hidden">
+          Kunci Jawaban
+          <input id="answerKey" type="text" placeholder="Contoh: B / 42 / penjelasan singkat" />
+        </label>
+
+        <fieldset>
+          <legend>Gambar AI (opsional)</legend>
+          <label class="inline">
+            <input id="imageToggle" type="checkbox" />
+            Tambah gambar AI ke soal ini
+          </label>
+
+          <div id="imageControls" class="hidden">
+            <label>
+              Prompt gambar AI
+              <input id="imagePrompt" type="text" placeholder="Contoh: ilustrasi siklus air, gaya infografis" />
+            </label>
+            <button id="generateImageBtn" type="button">Generate Gambar AI</button>
+            <small id="imageInfo">Gambar dibuat via layanan AI publik (Pollinations).</small>
+            <img id="previewImage" alt="Preview gambar AI" class="hidden" />
+          </div>
+        </fieldset>
+
+        <button id="addQuestionBtn" type="button" class="primary">Simpan Soal</button>
+      </section>
+
+      <section class="card">
+        <h2>Daftar Soal</h2>
+        <div id="questionList" class="question-list">
+          <p class="muted">Belum ada soal.</p>
+        </div>
+      </section>
+
+      <section class="card actions">
+        <h2>Ekspor & Cetak</h2>
+        <div class="row">
+          <button id="printBtn" type="button">Cetak</button>
+          <button id="pdfBtn" type="button">Simpan PDF</button>
+          <button id="docxBtn" type="button">Simpan DOCX</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
