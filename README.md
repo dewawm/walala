@@ -9,6 +9,7 @@ Fitur utama:
 - Opsi soal **HOTS**
 - Opsi **kunci jawaban**
 - Opsi tambah **gambar AI** dari prompt (menggunakan layanan publik Pollinations)
+- **Generate soal otomatis** dari input jenis soal, mata pelajaran, jenjang, kelas, dan topik
 - **Cetak**, simpan **PDF**, dan simpan **DOCX**
 
 ## Cara Menjalankan

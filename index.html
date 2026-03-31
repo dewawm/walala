@@ -32,6 +32,42 @@
       </section>
 
       <section class="card">
+        <h2>Generate Soal Otomatis</h2>
+        <p class="muted">Buat draft soal otomatis berdasarkan parameter pembelajaran.</p>
+        <div class="grid two">
+          <label>
+            Jenis Soal
+            <select id="genQuestionType">
+              <option value="pilihan_ganda">Pilihan Ganda</option>
+              <option value="isian">Isian</option>
+              <option value="essay">Essay</option>
+            </select>
+          </label>
+          <label>
+            Mata Pelajaran
+            <input id="genSubject" type="text" placeholder="Contoh: IPA" />
+          </label>
+          <label>
+            Jenjang
+            <input id="genLevel" type="text" placeholder="Contoh: SMP / SMA / SD" />
+          </label>
+          <label>
+            Kelas
+            <input id="genGrade" type="text" placeholder="Contoh: 8" />
+          </label>
+          <label>
+            Topik
+            <input id="genTopic" type="text" placeholder="Contoh: Sistem Pencernaan" />
+          </label>
+          <label>
+            Jumlah Soal
+            <input id="genCount" type="number" min="1" max="20" value="5" />
+          </label>
+        </div>
+        <button id="generateQuestionsBtn" type="button" class="primary">Generate Soal</button>
+      </section>
+
+      <section class="card">
         <h2>Tambah Soal</h2>
         <div class="grid two">
           <label>

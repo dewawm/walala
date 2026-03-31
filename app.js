@@ -13,6 +13,28 @@ const imageToggle = document.getElementById("imageToggle");
 const imageControls = document.getElementById("imageControls");
 const previewImage = document.getElementById("previewImage");
 const questionList = document.getElementById("questionList");
+const generatorTemplates = {
+  pilihan_ganda: ({ subject, level, grade, topic, index }) => ({
+    text: `(${subject} ${level} kelas ${grade}) ${topic}: Pernyataan berikut yang paling tepat adalah ... [Soal ${index}]`,
+    options: [
+      { key: "A", value: `${topic} selalu tidak berpengaruh pada kehidupan sehari-hari.` },
+      { key: "B", value: `${topic} dapat dijelaskan dengan konsep dasar ${subject}.` },
+      { key: "C", value: `${topic} hanya berlaku untuk eksperimen di laboratorium.` },
+      { key: "D", value: `${topic} tidak dapat diamati menggunakan data.` },
+    ],
+    answerKey: "B",
+  }),
+  isian: ({ subject, level, grade, topic, index }) => ({
+    text: `(${subject} ${level} kelas ${grade}) Lengkapi kalimat berikut tentang ${topic}: Konsep paling penting pada topik ini adalah ________. [Soal ${index}]`,
+    options: [],
+    answerKey: `Konsep inti ${topic}`,
+  }),
+  essay: ({ subject, level, grade, topic, index }) => ({
+    text: `(${subject} ${level} kelas ${grade}) Jelaskan hubungan ${topic} dengan penerapannya dalam kehidupan nyata. Sertakan minimal dua contoh. [Soal ${index}]`,
+    options: [],
+    answerKey: `Jawaban memuat definisi ${topic}, analisis, dan 2 contoh penerapan.`,
+  }),
+};
 
 qType.addEventListener("change", () => {
   mcOptions.classList.toggle("hidden", qType.value !== "pilihan_ganda");
@@ -73,6 +95,35 @@ document.getElementById("addQuestionBtn").addEventListener("click", () => {
   state.questions.push(question);
   renderQuestions();
   resetForm();
+});
+
+document.getElementById("generateQuestionsBtn").addEventListener("click", () => {
+  const type = document.getElementById("genQuestionType").value;
+  const subject = document.getElementById("genSubject").value.trim();
+  const level = document.getElementById("genLevel").value.trim();
+  const grade = document.getElementById("genGrade").value.trim();
+  const topic = document.getElementById("genTopic").value.trim();
+  const count = Number(document.getElementById("genCount").value);
+
+  if (!subject || !level || !grade || !topic || !count) {
+    alert("Lengkapi jenis soal, mata pelajaran, jenjang, kelas, topik, dan jumlah soal.");
+    return;
+  }
+
+  const templateBuilder = generatorTemplates[type];
+  for (let i = 1; i <= Math.min(count, 20); i++) {
+    const item = templateBuilder({ subject, level, grade, topic, index: i });
+    state.questions.push({
+      type,
+      text: item.text,
+      options: item.options,
+      hots: i % 2 === 0,
+      answerKey: item.answerKey,
+      imageUrl: "",
+    });
+  }
+
+  renderQuestions();
 });
 
 function resetForm() {
