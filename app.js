@@ -113,18 +113,13 @@ document.getElementById("addQuestionBtn").addEventListener("click", () => {
 
 document.getElementById("generateQuestionsBtn").addEventListener("click", () => {
   const type = $("genQuestionType").value;
-  const subject = $("genSubject").value.trim();
-  const level = $("genLevel").value.trim();
-  const grade = $("genGrade").value.trim();
-  const topic = $("genTopic").value.trim();
-  const count = Number($("genCount").value);
+  const subject = $("genSubject").value.trim() || "Umum";
+  const level = $("genLevel").value.trim() || "Umum";
+  const grade = $("genGrade").value.trim() || "Umum";
+  const topic = $("genTopic").value.trim() || "Topik Dasar";
+  const count = Math.max(1, Number($("genCount").value) || 5);
   const includeHots = $("genIncludeHots").checked;
   const includeAnswers = $("genIncludeAnswers").checked;
-
-  if (!subject || !level || !grade || !topic || !count) {
-    alert("Lengkapi jenis soal, mata pelajaran, jenjang, kelas, topik, dan jumlah soal.");
-    return;
-  }
 
   const templateBuilder = generatorTemplates[type];
   for (let i = 1; i <= Math.min(count, 20); i++) {
