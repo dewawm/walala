@@ -64,7 +64,21 @@
             <input id="genCount" type="number" min="1" max="20" value="5" />
           </label>
         </div>
-        <button id="generateQuestionsBtn" type="button" class="primary">Generate Soal</button>
+        <div class="row">
+          <label class="inline">
+            <input id="genIncludeHots" type="checkbox" checked />
+            Tambahkan label HOTS otomatis
+          </label>
+          <label class="inline">
+            <input id="genIncludeAnswers" type="checkbox" checked />
+            Tambahkan kunci jawaban otomatis
+          </label>
+        </div>
+        <div class="row">
+          <button id="generateQuestionsBtn" type="button" class="primary">Generate Soal</button>
+          <button id="clearQuestionsBtn" type="button" class="ghost">Hapus Semua Soal</button>
+        </div>
+        <p id="generatorStatus" class="muted"></p>
       </section>
 
       <section class="card">

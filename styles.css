@@ -66,6 +66,11 @@ button {
   font-size: 14px;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  width: auto;
+}
+
 button {
   cursor: pointer;
   width: auto;

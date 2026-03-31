@@ -4,6 +4,7 @@ const state = {
   pendingImageUrl: "",
 };
 
+const $ = (id) => document.getElementById(id);
 const qType = document.getElementById("questionType");
 const mcOptions = document.getElementById("mcOptions");
 const addOptionBtn = document.getElementById("addOptionBtn");
@@ -13,9 +14,22 @@ const imageToggle = document.getElementById("imageToggle");
 const imageControls = document.getElementById("imageControls");
 const previewImage = document.getElementById("previewImage");
 const questionList = document.getElementById("questionList");
+const generatorStatus = $("generatorStatus");
+
+const mcStems = [
+  "Pernyataan berikut yang paling tepat adalah ...",
+  "Kesimpulan yang benar dari topik ini adalah ...",
+  "Contoh penerapan konsep yang tepat adalah ...",
+];
+
+const essayStems = [
+  "Jelaskan hubungan konsep dengan penerapannya dalam kehidupan nyata.",
+  "Analisis masalah yang mungkin terjadi dan berikan solusi.",
+  "Bandingkan dua pendekatan dalam topik ini dengan kelebihan-kekurangannya.",
+];
 const generatorTemplates = {
   pilihan_ganda: ({ subject, level, grade, topic, index }) => ({
-    text: `(${subject} ${level} kelas ${grade}) ${topic}: Pernyataan berikut yang paling tepat adalah ... [Soal ${index}]`,
+    text: `(${subject} ${level} kelas ${grade}) ${topic}: ${mcStems[index % mcStems.length]} [Soal ${index}]`,
     options: [
       { key: "A", value: `${topic} selalu tidak berpengaruh pada kehidupan sehari-hari.` },
       { key: "B", value: `${topic} dapat dijelaskan dengan konsep dasar ${subject}.` },
@@ -30,7 +44,7 @@ const generatorTemplates = {
     answerKey: `Konsep inti ${topic}`,
   }),
   essay: ({ subject, level, grade, topic, index }) => ({
-    text: `(${subject} ${level} kelas ${grade}) Jelaskan hubungan ${topic} dengan penerapannya dalam kehidupan nyata. Sertakan minimal dua contoh. [Soal ${index}]`,
+    text: `(${subject} ${level} kelas ${grade}) ${topic}: ${essayStems[index % essayStems.length]} [Soal ${index}]`,
     options: [],
     answerKey: `Jawaban memuat definisi ${topic}, analisis, dan 2 contoh penerapan.`,
   }),
@@ -56,7 +70,7 @@ addOptionBtn.addEventListener("click", () => {
 });
 
 document.getElementById("generateImageBtn").addEventListener("click", async () => {
-  const prompt = document.getElementById("imagePrompt").value.trim();
+  const prompt = $("imagePrompt").value.trim();
   if (!prompt) {
     alert("Masukkan prompt gambar dulu.");
     return;
@@ -70,7 +84,7 @@ document.getElementById("generateImageBtn").addEventListener("click", async () =
 
 document.getElementById("addQuestionBtn").addEventListener("click", () => {
   const type = qType.value;
-  const text = document.getElementById("questionText").value.trim();
+  const text = $("questionText").value.trim();
   if (!text) {
     alert("Pertanyaan tidak boleh kosong.");
     return;
@@ -87,8 +101,8 @@ document.getElementById("addQuestionBtn").addEventListener("click", () => {
     type,
     text,
     options,
-    hots: document.getElementById("hotsToggle").checked,
-    answerKey: answerToggle.checked ? document.getElementById("answerKey").value.trim() : "",
+    hots: $("hotsToggle").checked,
+    answerKey: answerToggle.checked ? $("answerKey").value.trim() : "",
     imageUrl: imageToggle.checked ? state.pendingImageUrl : "",
   };
 
@@ -98,12 +112,14 @@ document.getElementById("addQuestionBtn").addEventListener("click", () => {
 });
 
 document.getElementById("generateQuestionsBtn").addEventListener("click", () => {
-  const type = document.getElementById("genQuestionType").value;
-  const subject = document.getElementById("genSubject").value.trim();
-  const level = document.getElementById("genLevel").value.trim();
-  const grade = document.getElementById("genGrade").value.trim();
-  const topic = document.getElementById("genTopic").value.trim();
-  const count = Number(document.getElementById("genCount").value);
+  const type = $("genQuestionType").value;
+  const subject = $("genSubject").value.trim();
+  const level = $("genLevel").value.trim();
+  const grade = $("genGrade").value.trim();
+  const topic = $("genTopic").value.trim();
+  const count = Number($("genCount").value);
+  const includeHots = $("genIncludeHots").checked;
+  const includeAnswers = $("genIncludeAnswers").checked;
 
   if (!subject || !level || !grade || !topic || !count) {
     alert("Lengkapi jenis soal, mata pelajaran, jenjang, kelas, topik, dan jumlah soal.");
@@ -117,31 +133,42 @@ document.getElementById("generateQuestionsBtn").addEventListener("click", () => 
       type,
       text: item.text,
       options: item.options,
-      hots: i % 2 === 0,
-      answerKey: item.answerKey,
+      hots: includeHots ? i % 2 === 0 : false,
+      answerKey: includeAnswers ? item.answerKey : "",
       imageUrl: "",
     });
   }
 
   renderQuestions();
+  generatorStatus.textContent = `${Math.min(count, 20)} soal berhasil digenerate untuk ${subject} - ${topic}.`;
+});
+
+document.getElementById("clearQuestionsBtn").addEventListener("click", () => {
+  state.questions = [];
+  renderQuestions();
+  generatorStatus.textContent = "Semua soal berhasil dihapus.";
 });
 
 function resetForm() {
-  document.getElementById("questionText").value = "";
-  document.getElementById("hotsToggle").checked = false;
-  document.getElementById("answerToggle").checked = false;
-  document.getElementById("answerKey").value = "";
+  $("questionText").value = "";
+  $("hotsToggle").checked = false;
+  $("answerToggle").checked = false;
+  $("answerKey").value = "";
   answerWrap.classList.add("hidden");
-  document.getElementById("imageToggle").checked = false;
-  document.getElementById("imagePrompt").value = "";
+  $("imageToggle").checked = false;
+  $("imagePrompt").value = "";
   imageControls.classList.add("hidden");
   previewImage.classList.add("hidden");
   previewImage.src = "";
   state.pendingImageUrl = "";
+  state.nextOptionLetterCode = 69;
 
   Array.from(mcOptions.querySelectorAll("input[data-opt]")).forEach((input) => {
     input.value = "";
   });
+  Array.from(mcOptions.querySelectorAll("input[data-opt]"))
+    .slice(4)
+    .forEach((input) => input.parentElement.remove());
 }
 
 function renderQuestions() {
@@ -179,8 +206,8 @@ document.getElementById("pdfBtn").addEventListener("click", () => {
   const pdf = new jsPDF();
 
   let y = 14;
-  const title = document.getElementById("docTitle").value || "Paket Soal";
-  const meta = document.getElementById("docMeta").value || "";
+  const title = $("docTitle").value || "Paket Soal";
+  const meta = $("docMeta").value || "";
   pdf.setFontSize(14);
   pdf.text(title, 10, y);
   y += 8;
@@ -224,8 +251,8 @@ document.getElementById("pdfBtn").addEventListener("click", () => {
 
 document.getElementById("docxBtn").addEventListener("click", async () => {
   const { Document, Packer, Paragraph, TextRun, HeadingLevel } = window.docx;
-  const title = document.getElementById("docTitle").value || "Paket Soal";
-  const meta = document.getElementById("docMeta").value || "";
+  const title = $("docTitle").value || "Paket Soal";
+  const meta = $("docMeta").value || "";
 
   const children = [
     new Paragraph({ text: title, heading: HeadingLevel.HEADING_1 }),
